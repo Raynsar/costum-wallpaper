@@ -1,0 +1,9 @@
+{
+  "polaroidPhoto": {
+    "type": "folderDropdown",
+    "value": "",
+    "text": "Foto polaroid",
+    "filter": "*.jpg|*.jpeg|*.png|*.webp|*.gif",
+    "folder": "photos"
+  }
+}

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pegboard Wallpaper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="stage" id="stage">
+
+  <!-- ===== rak hiasan (statis, SVG line-art) ===== -->
+  <section id="shelf" class="shelf" aria-hidden="true">
+    <svg viewBox="0 0 1130 160">
+      <!-- tanaman -->
+      <path class="ln" d="M80 90 C74 64 58 50 36 44 C44 66 58 80 80 90 Z"/>
+      <path class="ln" d="M80 90 C88 62 104 48 126 44 C118 66 102 80 80 90 Z"/>
+      <path class="ln" d="M80 90 C76 62 78 34 84 12 C94 36 92 64 80 90 Z"/>
+      <path class="ln-m" d="M80 90 C68 72 54 56 40 47 M80 90 C92 72 106 56 122 47 M80 90 C82 64 83 38 84 16"/>
+      <path class="ln" d="M52 136 L58 98 H102 L108 136 Z"/>
+      <rect class="ln" x="48" y="90" width="64" height="10" rx="2"/>
+
+      <!-- mug kopi -->
+      <path class="ln-m" d="M202 64 c-6 -7 6 -13 0 -20 c-6 -7 6 -13 0 -20"/>
+      <path class="ln-m" d="M224 64 c-6 -7 6 -13 0 -20 c-6 -7 6 -13 0 -20"/>
+      <path class="ln" d="M244 88 h8 a13 13 0 0 1 0 26 h-8"/>
+      <rect class="ln" x="180" y="74" width="64" height="62" rx="7"/>
+      <text class="tx" x="212" y="112" text-anchor="middle" font-size="15">&lt;/&gt;</text>
+
+      <!-- keycap -->
+      <rect class="ln" x="300" y="86" width="60" height="50" rx="8"/>
+      <rect class="ln-m" x="307" y="90" width="46" height="36" rx="6"/>
+      <text class="tx" x="330" y="113" text-anchor="middle" font-size="12">esc</text>
+      <rect class="ln" x="370" y="86" width="60" height="50" rx="8"/>
+      <rect class="ln-m" x="377" y="90" width="46" height="36" rx="6"/>
+      <text class="tx" x="400" y="113" text-anchor="middle" font-size="12">ctrl</text>
+      <rect class="ln" x="440" y="86" width="60" height="50" rx="8"/>
+      <rect class="ln-m" x="447" y="90" width="46" height="36" rx="6"/>
+      <text class="tx" x="470" y="113" text-anchor="middle" font-size="12">s</text>
+
+      <!-- snippet kode -->
+      <rect class="ln-b" x="530" y="22" width="320" height="114" rx="10"/>
+      <circle class="ln-m" cx="548" cy="38" r="4"/>
+      <circle class="ln-m" cx="562" cy="38" r="4"/>
+      <circle class="ln-m" cx="576" cy="38" r="4"/>
+      <text class="tx-m" x="836" y="42" text-anchor="end" font-size="11">hari-ini.js</text>
+      <path class="ln-m" d="M530 50 H850" stroke="var(--border)"/>
+      <text class="code" x="548" y="72"><tspan class="k">const</tspan> hari = <tspan class="k">await</tspan> mulai();</text>
+      <text class="code" x="548" y="91"><tspan class="k">while</tspan> (!hari.selesai) {</text>
+      <text class="code" x="548" y="110">  hari.<tspan class="k">commit</tspan>(<tspan class="s">'dikit-dikit'</tspan>);</text>
+      <text class="code" x="548" y="129">}</text>
+
+      <!-- bebek karet (rubber duck debugging) -->
+      <path class="ln" d="M1034 120 L1026 104 L1044 112"/>
+      <ellipse class="ln" cx="1068" cy="120" rx="38" ry="16"/>
+      <path class="ln-m" d="M1050 118 C1058 110 1074 112 1080 120"/>
+      <path class="ln" d="M1094 86 L1110 91 L1094 96 Z"/>
+      <circle class="ln" cx="1082" cy="90" r="16"/>
+      <circle cx="1086" cy="86" r="2" fill="var(--text)"/>
+
+      <!-- papan rak -->
+      <rect class="ln-b" x="0" y="136" width="1130" height="10" rx="3"/>
+      <path class="ln-b" d="M60 146 V160 L84 146 Z"/>
+      <path class="ln-b" d="M1070 146 V160 L1046 146 Z"/>
+    </svg>
+  </section>
+
+  <!-- ===== polaroid: bingkai foto pribadi (klik / paste / drop foto) ===== -->
+  <figure id="polaroid" class="polaroid">
+    <div class="photo" id="polaroidPhoto" title="klik buat pilih foto, atau Ctrl+V foto yang udah di-copy">
+      <svg class="photo-empty" viewBox="0 0 84 72" aria-hidden="true">
+        <circle class="ln-m" cx="64" cy="18" r="7"/>
+        <path class="ln-m" d="M4 68 L26 40 L40 54 L54 34 L80 68"/>
+      </svg>
+      <img id="polaroidImg" alt="" hidden>
+      <button class="photo-clear" id="polaroidClear" type="button" aria-label="Hapus foto" hidden>×</button>
+    </div>
+    <figcaption class="caption"><span class="edit" id="polaroidCaption">ship it</span></figcaption>
+    <input type="file" id="polaroidFile" accept="image/*" hidden>
+  </figure>
+  <div class="polaroid-hint" id="polaroidHint" hidden>
+    ganti foto: copy foto → klik area kosong wallpaper → <b>Ctrl+V</b><br>
+    atau Lively → klik kanan wallpaper → <b>Customise</b> → Foto polaroid
+  </div>
+
+  <!-- ===== 5. jam ===== -->
+  <section id="clock" class="card">
+    <div class="clock-time mono"><span id="clockHM">00:00</span><small id="clockS">:00</small></div>
+    <div class="clock-date">
+      <div class="label" id="clockDay">—</div>
+      <div class="big" id="clockDate">—</div>
+      <div class="sub" id="clockSub">—</div>
+    </div>
+  </section>
+
+  <!-- ===== 1. kalender + jadwal ===== -->
+  <section id="calendar" class="card pin">
+    <div class="cal-head">
+      <div class="cal-title" id="calTitle">—</div>
+      <div class="cal-nav">
+        <button class="chip" id="calToday" type="button">hari ini</button>
+        <button class="icon-btn" id="calPrev" type="button" aria-label="Bulan sebelumnya">‹</button>
+        <button class="icon-btn" id="calNext" type="button" aria-label="Bulan berikutnya">›</button>
+      </div>
+    </div>
+    <div class="cal-week"><span>SEN</span><span>SEL</span><span>RAB</span><span>KAM</span><span>JUM</span><span>SAB</span><span>MIN</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+
+    <div class="agenda">
+      <div class="agenda-head">
+        <span class="agenda-date" id="agendaDate">—</span>
+        <span class="label">jadwal</span>
+      </div>
+      <ul class="agenda-list" id="agendaList"></ul>
+      <form class="agenda-form" id="agendaForm" autocomplete="off">
+        <input class="field" type="time" id="agendaTime" aria-label="Jam">
+        <input class="field" type="text" id="agendaTitle" placeholder="tambah agenda…" maxlength="80" aria-label="Judul agenda">
+        <button class="btn primary" type="submit" aria-label="Tambah agenda">+</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== 2. to-do (clipboard) ===== -->
+  <section id="todo" class="card">
+    <svg class="clip" viewBox="0 0 130 46" aria-hidden="true">
+      <rect class="ln" x="45" y="2" width="40" height="22" rx="11"/>
+      <rect class="ln" x="10" y="14" width="110" height="28" rx="8"/>
+      <circle class="ln-m" cx="65" cy="28" r="4"/>
+    </svg>
+    <div class="todo-head">
+      <span class="todo-title">to-do hari ini</span>
+      <span class="label" id="todoDate">—</span>
+    </div>
+    <ul class="todo-list" id="todoList"></ul>
+    <form class="todo-form" id="todoForm" autocomplete="off">
+      <input class="field" type="text" id="todoInput" placeholder="+ tambah tugas, enter" maxlength="120" aria-label="Tugas baru">
+    </form>
+  </section>
+
+  <!-- ===== 3. progres ===== -->
+  <section id="progress" class="card pin">
+    <div class="label">progres hari ini</div>
+    <div class="prog-row">
+      <div class="prog-count mono" id="progCount">0/0</div>
+      <div class="prog-side">
+        <div class="prog-pct" id="progPct">0%</div>
+        <div class="prog-msg" id="progMsg">—</div>
+      </div>
+    </div>
+    <div class="bar"><i id="progBar"></i></div>
+    <div class="prog-foot" id="progFoot">fokus · 0 sesi</div>
+  </section>
+
+  <!-- ===== 4. sticky note ===== -->
+  <section id="note1" class="card note">
+    <div class="label">catatan 01</div>
+    <textarea data-note="0" spellcheck="false" placeholder="ketik apa aja…"></textarea>
+  </section>
+  <section id="note2" class="card note">
+    <div class="label">catatan 02</div>
+    <textarea data-note="1" spellcheck="false" placeholder="ide, link, apa pun…"></textarea>
+  </section>
+
+  <!-- ===== 6. pomodoro ===== -->
+  <section id="pomodoro" class="card pin">
+    <div>
+      <div class="pomo-row">
+        <span class="label">pomodoro</span>
+        <span class="chip" id="pomoMode">fokus</span>
+        <button class="chip" id="pomoPreset" type="button" title="Ganti durasi">25/5</button>
+      </div>
+      <div class="pomo-time mono" id="pomoTime">25:00</div>
+    </div>
+    <div class="pomo-right">
+      <div class="pomo-row">
+        <button class="btn primary" id="pomoStart" type="button">mulai</button>
+        <button class="btn" id="pomoReset" type="button">reset</button>
+        <button class="btn" id="pomoSkip" type="button">lewati</button>
+      </div>
+      <div class="sessions">
+        <span class="label">sesi hari ini</span>
+        <div class="dots" id="pomoDots"></div>
+        <span class="mono" id="pomoCount">0</span>
+      </div>
+    </div>
+    <div class="pomo-line" id="pomoLine"></div>
+  </section>
+
+  <!-- ===== 7. terminal ===== -->
+  <section id="terminal" class="card">
+    <div class="term-bar">
+      <i></i><i></i><i></i>
+      <span class="title"><span class="edit" id="termHost">dev@desk</span> — ~/hari-ini</span>
+    </div>
+    <div class="term-body">
+      <div class="p"><span class="h">dev@desk</span> <b>$</b> cat status.txt</div>
+      <div class="out"><span class="edit" id="termStatus"></span></div>
+      <div class="p"><span class="h">dev@desk</span> <b>$</b> quote --today</div>
+      <div class="out"><span class="quote"><span class="edit" id="termQuote"></span></span></div>
+      <div class="p"><span class="h">dev@desk</span> <b>$</b> date</div>
+      <div class="out" id="termDate">—</div>
+      <div class="p"><span class="h">dev@desk</span> <b>$</b> todo --stat</div>
+      <div class="out" id="termStat">—</div>
+      <div class="p"><span class="h">dev@desk</span> <b>$</b> <span class="caret"></span></div>
+    </div>
+    <div class="term-foot">
+      <span>backup data:</span>
+      <button type="button" id="btnExport">export</button>
+      <button type="button" id="btnImport">import</button>
+      <input type="file" id="fileImport" accept="application/json" hidden>
+    </div>
+  </section>
+
+  <!-- anjing pixel, duduk di tepi atas terminal -->
+  <div id="dog" class="dog" aria-hidden="true"></div>
+
+  <!-- panel backup: salin/tempel teks, karena download file ga jalan di dalam Lively -->
+  <div class="modal" id="backupModal" hidden>
+    <div class="card modal-card" role="dialog" aria-labelledby="backupTitle">
+      <div class="label" id="backupTitle">backup data</div>
+      <p class="modal-help" id="backupHelp"></p>
+      <textarea class="field mono" id="backupText" spellcheck="false"></textarea>
+      <div class="modal-actions">
+        <span class="modal-msg" id="backupMsg"></span>
+        <button class="btn" type="button" id="bkCopy">salin</button>
+        <button class="btn" type="button" id="bkFile">dari file</button>
+        <button class="btn" type="button" id="bkDownload">unduh .json</button>
+        <button class="btn primary" type="button" id="bkApply">terapkan</button>
+        <button class="btn" type="button" id="bkClose">tutup</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="dog.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
