@@ -11,10 +11,13 @@ Wallpaper desktop bergaya pegboard gelap untuk setup dual screen:
 
 ## Isi wallpaper monitor
 
-1. **Kalender + jadwal**: klik tanggal buat lihat/tambah agenda, tanggal yang ada agendanya diberi titik.
+1. **Kalender + jadwal**: klik tanggal buat lihat/tambah agenda, tanggal yang ada agendanya diberi titik. Jam agenda dipilih lewat tombol `--:--`: klik jamnya, lalu menitnya (kelipatan 5). Pilih **seharian** kalau agendanya nggak pakai jam.
 2. **To-do hari ini**: centang, tambah (Enter), hapus (×), dan klik dua kali buat edit. Tugas yang belum beres otomatis kebawa ke hari berikutnya dengan label `tertunda`.
 3. **Progres**: otomatis ngitung dari to-do, plus jumlah sesi fokus pomodoro.
-4. **Dua sticky note**: tinggal ketik, langsung tersimpan.
+4. **Sticky note**: tinggal ketik, langsung tersimpan.
+   - **Tambah catatan:** klik blok **+ catatan** di rak (sebelah bebek).
+   - **Pindahin:** drag dari bagian atas catatan (baris "CATATAN 01"). Catatan yang diklik otomatis naik ke paling depan, dan posisinya tersimpan.
+   - **Hapus:** klik × di pojok kanan atas. Kalau catatannya ada isi, × berubah jadi "hapus?" dan perlu diklik sekali lagi.
 5. **Jam digital**: tanggal, minggu ke-, hari ke-.
 6. **Pomodoro**: mulai/jeda, reset, lewati. Klik chip `25/5` buat ganti durasi (25/5 → 50/10 → 15/3).
 7. **Terminal**: klik teks status, quote, atau `dev@desk` buat ganti. Enter untuk simpan, Esc untuk batal.
@@ -69,6 +72,8 @@ Di mode **Keyboard**, Lively kadang ngirim tiap tombol dua kali ("a" jadi "aa").
 Mode **Keyboard** udah termasuk mouse. Konsekuensinya, Lively otomatis nyembunyiin ikon desktop biar nggak kepilih nggak sengaja (Lively nampilin keterangan ini di halaman setting). Kalau ikon desktop lebih penting buat lo, pakai mode **Mouse**. Wallpaper tetap bisa diklik, cuma nggak bisa diketik.
 
 > Wallpaper cuma bisa diklik waktu desktop kelihatan, misalnya habis tekan **Win + D** atau semua jendela di-minimize. Klik pertama kadang cuma ngefokusin desktop, jadi klik sekali lagi kalau tombolnya belum bereaksi.
+
+> Lively juga nggak nerusin **scroll wheel** ke wallpaper, dan pemilih bawaan browser (jam, file) nggak bisa kebuka. Karena itu list to-do, jadwal, dan sticky note pakai **scrollbar buatan**: klik relnya buat loncat satu halaman, atau drag thumb-nya. Kolom jam juga pakai pemilih buatan sendiri.
 
 ### 5. Nyalain Disk cache (wajib, biar data nggak hilang)
 

@@ -43,7 +43,7 @@
          updatedAt: ISO string
        }],
        todos: [{ id, text, date: 'YYYY-MM-DD', done, doneOn: 'YYYY-MM-DD' | null, createdAt }],
-       notes: [{ id, text }, { id, text }],
+       notes: [{ id, text, x, y, w, h, rot, z }],   // sticky note, posisi dalam px kanvas 1920×1080
        terminal: { host, status, quote },
        pomodoro: { preset, log: { 'YYYY-MM-DD': { sessions, minutes } }, run },
        polaroid: { image: dataURL JPEG | null, file: 'photos/x.jpg' | null, livelyFile, caption }
@@ -51,12 +51,29 @@
   var STORE_KEY = 'pegboard-wallpaper';
   var SCHEMA = 1;
 
+  // posisi awal 2 sticky note bawaan (kolom sticky di layout), sisanya numpuk miring di sekitarnya
+  var NOTE_DEFAULTS = [
+    { x: 1050, y: 230, w: 230, h: 370, rot: -1.5 },
+    { x: 1050, y: 630, w: 230, h: 370, rot: 1.5 }
+  ];
+  function num(v, d) { return typeof v === 'number' && isFinite(v) ? v : d; }
+  function normalizeNote(n, i) {
+    var k = i % 6;
+    var d = NOTE_DEFAULTS[i] || { x: 1070 + k * 26, y: 250 + k * 26, w: 230, h: 260, rot: k % 2 ? 1.2 : -1.2 };
+    n = n || {};
+    return {
+      id: n.id || uid(), text: typeof n.text === 'string' ? n.text : '',
+      x: num(n.x, d.x), y: num(n.y, d.y), w: num(n.w, d.w), h: num(n.h, d.h),
+      rot: num(n.rot, d.rot), z: num(n.z, i + 1)
+    };
+  }
+
   function defaults() {
     return {
       schema: SCHEMA,
       events: [],
       todos: [],
-      notes: [{ id: 'note1', text: '' }, { id: 'note2', text: '' }],
+      notes: [normalizeNote({ id: 'note1' }, 0), normalizeNote({ id: 'note2' }, 1)],
       terminal: {
         host: 'dev@desk',
         status: 'fokus: kerjain yang paling penting dulu',
@@ -75,7 +92,7 @@
     out.polaroid = Object.assign({}, base.polaroid, d.polaroid || {});
     if (!Array.isArray(out.events)) out.events = [];
     if (!Array.isArray(out.todos)) out.todos = [];
-    if (!Array.isArray(out.notes) || out.notes.length < 2) out.notes = base.notes;
+    out.notes = Array.isArray(d.notes) ? d.notes.map(normalizeNote) : base.notes;
     out.schema = SCHEMA;
     return out;
   }
@@ -211,6 +228,7 @@
     grid.textContent = '';
     grid.appendChild(frag);
     renderAgenda();
+    refreshRails();
   }
 
   function renderAgenda() {
@@ -264,11 +282,65 @@
     ev.preventDefault();
     var title = $('#agendaTitle').value.trim();
     if (!title) { $('#agendaTitle').focus(); return; }
-    Events.add({ title: title, date: selected, start: $('#agendaTime').value || null });
+    Events.add({ title: title, date: selected, start: timeValue() });
     $('#agendaTitle').value = '';
-    $('#agendaTime').value = '';
+    tp.h = tp.m = null;
+    closeTimePop();
     renderCalendar();
   });
+
+  /* ---- pemilih jam (pengganti <input type="time">, yang popup-nya ga bisa kebuka di Lively) ---- */
+  var tp = { h: null, m: null };
+  var timePop = $('#timePop'), timeBtn = $('#agendaTime');
+
+  function timeValue() { return tp.h === null ? null : pad(tp.h) + ':' + pad(tp.m === null ? 0 : tp.m); }
+
+  function renderTimePicker() {
+    var v = timeValue();
+    timeBtn.textContent = v || '--:--';
+    timeBtn.classList.toggle('empty', !v);
+    Array.prototype.forEach.call(timePop.querySelectorAll('[data-h]'), function (b) { b.classList.toggle('on', +b.dataset.h === tp.h); });
+    Array.prototype.forEach.call(timePop.querySelectorAll('[data-m]'), function (b) { b.classList.toggle('on', tp.h !== null && +b.dataset.m === (tp.m || 0)); });
+  }
+  function closeTimePop() { timePop.hidden = true; renderTimePicker(); }
+
+  (function buildTimePicker() {
+    var hours = $('#tpHours'), mins = $('#tpMins');
+    for (var h = 0; h < 24; h++) {
+      var b = document.createElement('button'); b.type = 'button'; b.dataset.h = h; b.textContent = pad(h); hours.appendChild(b);
+    }
+    for (var m = 0; m < 60; m += 5) {
+      var c = document.createElement('button'); c.type = 'button'; c.dataset.m = m; c.textContent = ':' + pad(m); mins.appendChild(c);
+    }
+  })();
+
+  timeBtn.addEventListener('click', function () {
+    timePop.hidden = !timePop.hidden;
+    renderTimePicker();
+  });
+  timePop.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.h !== undefined) {
+      tp.h = +b.dataset.h;
+      if (tp.m === null) tp.m = 0;
+      renderTimePicker();
+    } else if (b.dataset.m !== undefined) {
+      if (tp.h === null) tp.h = new Date().getHours();
+      tp.m = +b.dataset.m;
+      closeTimePop();
+      $('#agendaTitle').focus();
+    } else if (b.id === 'tpAllDay') {
+      tp.h = tp.m = null;
+      closeTimePop();
+    } else if (b.id === 'tpDone') {
+      closeTimePop();
+    }
+  });
+  document.addEventListener('mousedown', function (e) {
+    if (!timePop.hidden && !timePop.contains(e.target) && e.target !== timeBtn) closeTimePop();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !timePop.hidden) closeTimePop(); });
 
   /* ================= to-do ================= */
   function visibleTodos() {
@@ -314,6 +386,7 @@
     });
     renderProgress();
     renderTerminal();
+    refreshRails();
   }
 
   function findTodo(id) { return data.todos.find(function (x) { return x.id === id; }); }
@@ -474,11 +547,164 @@
     } catch (e) { /* audio ga tersedia, cukup kilat di kartu */ }
   }
 
-  /* ================= sticky note ================= */
-  Array.prototype.forEach.call(document.querySelectorAll('textarea[data-note]'), function (ta) {
-    var i = Number(ta.dataset.note);
-    ta.value = data.notes[i].text || '';
-    ta.addEventListener('input', function () { data.notes[i].text = ta.value; save(); });
+  /* ================= scrollbar buatan =================
+     Di Lively, scroll wheel & drag scrollbar bawaan ga nyampe ke wallpaper.
+     Rel ini cuma butuh klik & gerak mouse biasa: klik rel = loncat satu
+     halaman, drag thumb = geser. Wheel tetap jalan di browser biasa. */
+  var rails = [], railDrag = null, stageScale = 1;
+
+  function addRail(el) {
+    el.classList.add('has-rail');
+    var rail = document.createElement('div');
+    rail.className = 'rail';
+    rail.hidden = true;
+    var thumb = document.createElement('div');
+    thumb.className = 'rail-thumb';
+    rail.appendChild(thumb);
+    var r = { el: el, rail: rail, thumb: thumb };
+    rails.push(r);
+    el.addEventListener('scroll', function () { updateRail(r); });
+    el.addEventListener('input', function () { updateRail(r); });
+    rail.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var max = el.scrollHeight - el.clientHeight;
+      if (e.target === thumb) {
+        railDrag = { r: r, my: e.clientY, top: el.scrollTop,
+          ratio: max / Math.max(1, rail.clientHeight - thumb.offsetHeight) };
+        rail.classList.add('dragging');
+      } else {
+        var t = thumb.getBoundingClientRect();
+        el.scrollTop += (e.clientY < t.top ? -1 : 1) * el.clientHeight * 0.85;
+      }
+    });
+    return r;
+  }
+
+  function placeRail(r) {
+    var host = r.el.offsetParent;
+    if (!host) return;
+    if (r.rail.parentNode !== host) host.appendChild(r.rail);
+    r.rail.style.top = r.el.offsetTop + 'px';
+    r.rail.style.left = (r.el.offsetLeft + r.el.offsetWidth - 12) + 'px';
+    r.rail.style.height = r.el.clientHeight + 'px';
+    updateRail(r);
+  }
+
+  function updateRail(r) {
+    var el = r.el, max = el.scrollHeight - el.clientHeight;
+    r.rail.hidden = max <= 1;
+    if (max <= 1) return;
+    var h = Math.max(24, el.clientHeight * el.clientHeight / el.scrollHeight);
+    r.thumb.style.height = h + 'px';
+    r.thumb.style.top = (el.scrollTop / max * (el.clientHeight - h)) + 'px';
+  }
+
+  function refreshRails() {
+    rails = rails.filter(function (r) { return r.el.isConnected; });
+    rails.forEach(placeRail);
+  }
+
+  /* ================= sticky note =================
+     Jumlah bebas. Klik blok sticky di rak buat ambil catatan baru,
+     drag dari bagian atas catatan buat mindahin, × buat hapus
+     (kalau ada isinya, minta klik sekali lagi). */
+  var notesLayer = $('#notesLayer'), noteDrag = null;
+
+  function findNote(id) { return data.notes.find(function (n) { return n.id === id; }); }
+  function topZ() { return data.notes.reduce(function (m, n) { return Math.max(m, n.z || 0); }, 0); }
+
+  function placeNote(el, n) {
+    el.style.left = n.x + 'px';
+    el.style.top = n.y + 'px';
+    el.style.width = n.w + 'px';
+    el.style.height = n.h + 'px';
+    el.style.transform = 'rotate(' + n.rot + 'deg)';
+    el.style.zIndex = n.z;
+  }
+
+  function renderNotes() {
+    notesLayer.textContent = '';
+    data.notes.forEach(function (n, i) {
+      var el = document.createElement('section');
+      el.className = 'card note';
+      el.dataset.id = n.id;
+      el.innerHTML =
+        '<div class="note-head"><span class="label"></span>' +
+        '<button class="icon-btn note-del" type="button" aria-label="Hapus catatan">×</button></div>' +
+        '<div class="note-body"><textarea spellcheck="false"></textarea></div>';
+      el.querySelector('.label').textContent = 'catatan ' + pad(i + 1);
+      var ta = el.querySelector('textarea');
+      ta.value = n.text;
+      ta.placeholder = i % 2 ? 'ide, link, apa pun…' : 'ketik apa aja…';
+      ta.addEventListener('input', function () { n.text = ta.value; save(); });
+      placeNote(el, n);
+      notesLayer.appendChild(el);
+      addRail(ta);
+    });
+    refreshRails();
+  }
+
+  function addNote() {
+    var n = normalizeNote({ id: uid() }, Math.max(data.notes.length, 2));
+    n.z = topZ() + 1;
+    data.notes.push(n);
+    save();
+    renderNotes();
+    var ta = notesLayer.querySelector('[data-id="' + n.id + '"] textarea');
+    if (ta) ta.focus();
+  }
+
+  $('#stickyPad').addEventListener('click', addNote);
+
+  notesLayer.addEventListener('mousedown', function (e) {
+    var el = e.target.closest('.note');
+    if (!el || e.button !== 0) return;
+    var n = findNote(el.dataset.id);
+    if (!n) return;
+    if (n.z !== topZ()) { n.z = topZ() + 1; el.style.zIndex = n.z; save(); }   // naik ke paling atas
+    if (!e.target.closest('.note-head') || e.target.closest('.note-del')) return;
+    e.preventDefault();
+    noteDrag = { el: el, n: n, mx: e.clientX, my: e.clientY, x: n.x, y: n.y };
+    el.classList.add('dragging');
+  });
+
+  notesLayer.addEventListener('click', function (e) {
+    var b = e.target.closest('.note-del');
+    if (!b) return;
+    var n = findNote(b.closest('.note').dataset.id);
+    if (!n) return;
+    if (n.text.trim() && !b.classList.contains('confirm')) {
+      b.classList.add('confirm');
+      b.textContent = 'hapus?';
+      setTimeout(function () {
+        if (b.isConnected) { b.classList.remove('confirm'); b.textContent = '×'; }
+      }, 3000);
+      return;
+    }
+    data.notes = data.notes.filter(function (x) { return x !== n; });
+    save();
+    renderNotes();
+  });
+
+  // gerak mouse dipakai bareng: drag sticky note & drag thumb scrollbar
+  document.addEventListener('mousemove', function (e) {
+    if (noteDrag) {
+      var d = noteDrag, n = d.n;
+      n.x = Math.round(Math.min(1920 - n.w, Math.max(0, d.x + (e.clientX - d.mx) / stageScale)));
+      n.y = Math.round(Math.min(1080 - n.h, Math.max(0, d.y + (e.clientY - d.my) / stageScale)));
+      d.el.style.left = n.x + 'px';
+      d.el.style.top = n.y + 'px';
+    }
+    if (railDrag) {
+      var r = railDrag;
+      r.r.el.scrollTop = r.top + (e.clientY - r.my) / stageScale * r.ratio;
+    }
+  });
+  document.addEventListener('mouseup', function () {
+    if (noteDrag) { noteDrag.el.classList.remove('dragging'); noteDrag = null; save(); }
+    if (railDrag) { railDrag.r.rail.classList.remove('dragging'); railDrag = null; }
   });
 
   /* ================= terminal ================= */
@@ -759,6 +985,7 @@
   var stage = $('#stage');
   function fit() {
     var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stageScale = s;
     stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
   }
   window.addEventListener('resize', fit);
@@ -788,9 +1015,15 @@
 
   /* ================= mulai ================= */
   fit();
+  addRail($('#todoList'));
+  addRail($('#agendaList'));
+  renderNotes();
   renderCalendar();
   renderTodos();
   renderPomo();
   renderPolaroid();
+  renderTimePicker();
+  // ukuran font baru pasti setelah font web selesai dimuat
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshRails);
   applyPause();
 })();

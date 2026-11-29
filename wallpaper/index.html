@@ -42,24 +42,26 @@
       <text class="tx" x="470" y="113" text-anchor="middle" font-size="12">s</text>
 
       <!-- snippet kode -->
-      <rect class="ln-b" x="530" y="22" width="320" height="114" rx="10"/>
-      <circle class="ln-m" cx="548" cy="38" r="4"/>
-      <circle class="ln-m" cx="562" cy="38" r="4"/>
-      <circle class="ln-m" cx="576" cy="38" r="4"/>
-      <text class="tx-m" x="836" y="42" text-anchor="end" font-size="11">hari-ini.js</text>
-      <path class="ln-m" d="M530 50 H850" stroke="var(--border)"/>
-      <text class="code" x="548" y="72"><tspan class="k">const</tspan> hari = <tspan class="k">await</tspan> mulai();</text>
-      <text class="code" x="548" y="91"><tspan class="k">while</tspan> (!hari.selesai) {</text>
-      <text class="code" x="548" y="110">  hari.<tspan class="k">commit</tspan>(<tspan class="s">'dikit-dikit'</tspan>);</text>
-      <text class="code" x="548" y="129">}</text>
+      <rect class="ln-b" x="520" y="22" width="300" height="114" rx="10"/>
+      <circle class="ln-m" cx="538" cy="38" r="4"/>
+      <circle class="ln-m" cx="552" cy="38" r="4"/>
+      <circle class="ln-m" cx="566" cy="38" r="4"/>
+      <text class="tx-m" x="806" y="42" text-anchor="end" font-size="11">hari-ini.js</text>
+      <path class="ln-m" d="M520 50 H820" stroke="var(--border)"/>
+      <text class="code" x="536" y="72"><tspan class="k">const</tspan> hari = <tspan class="k">await</tspan> mulai();</text>
+      <text class="code" x="536" y="91"><tspan class="k">while</tspan> (!hari.selesai) {</text>
+      <text class="code" x="536" y="110">  hari.<tspan class="k">commit</tspan>(<tspan class="s">'dikit-dikit'</tspan>);</text>
+      <text class="code" x="536" y="129">}</text>
 
       <!-- bebek karet (rubber duck debugging) -->
-      <path class="ln" d="M1034 120 L1026 104 L1044 112"/>
-      <ellipse class="ln" cx="1068" cy="120" rx="38" ry="16"/>
-      <path class="ln-m" d="M1050 118 C1058 110 1074 112 1080 120"/>
-      <path class="ln" d="M1094 86 L1110 91 L1094 96 Z"/>
-      <circle class="ln" cx="1082" cy="90" r="16"/>
-      <circle cx="1086" cy="86" r="2" fill="var(--text)"/>
+      <g transform="translate(16 0)">
+        <path class="ln" d="M1034 120 L1026 104 L1044 112"/>
+        <ellipse class="ln" cx="1068" cy="120" rx="38" ry="16"/>
+        <path class="ln-m" d="M1050 118 C1058 110 1074 112 1080 120"/>
+        <path class="ln" d="M1094 86 L1110 91 L1094 96 Z"/>
+        <circle class="ln" cx="1082" cy="90" r="16"/>
+        <circle cx="1086" cy="86" r="2" fill="var(--text)"/>
+      </g>
 
       <!-- papan rak -->
       <rect class="ln-b" x="0" y="136" width="1130" height="10" rx="3"/>
@@ -85,6 +87,12 @@
     ganti foto: copy foto → klik area kosong wallpaper → <b>Ctrl+V</b><br>
     atau Lively → klik kanan wallpaper → <b>Customise</b> → Foto polaroid
   </div>
+
+  <!-- blok sticky note di rak: klik buat ambil catatan baru -->
+  <button class="sticky-pad" id="stickyPad" type="button" title="ambil sticky note baru">
+    <span class="sheet s3"></span><span class="sheet s2"></span>
+    <span class="sheet s1"><b>+</b><small>catatan</small></span>
+  </button>
 
   <!-- ===== 5. jam ===== -->
   <section id="clock" class="card">
@@ -116,7 +124,18 @@
       </div>
       <ul class="agenda-list" id="agendaList"></ul>
       <form class="agenda-form" id="agendaForm" autocomplete="off">
-        <input class="field" type="time" id="agendaTime" aria-label="Jam">
+        <!-- pemilih jam buatan sendiri: popup jam bawaan browser ga bisa kebuka di Lively -->
+        <button class="field time-btn" type="button" id="agendaTime" aria-haspopup="true" aria-label="Pilih jam">--:--</button>
+        <div class="timepop" id="timePop" hidden>
+          <div class="label">jam</div>
+          <div class="tp-grid tp-hours" id="tpHours"></div>
+          <div class="label">menit</div>
+          <div class="tp-grid tp-mins" id="tpMins"></div>
+          <div class="tp-actions">
+            <button class="btn" type="button" id="tpAllDay">seharian</button>
+            <button class="btn primary" type="button" id="tpDone">oke</button>
+          </div>
+        </div>
         <input class="field" type="text" id="agendaTitle" placeholder="tambah agenda…" maxlength="80" aria-label="Judul agenda">
         <button class="btn primary" type="submit" aria-label="Tambah agenda">+</button>
       </form>
@@ -154,15 +173,8 @@
     <div class="prog-foot" id="progFoot">fokus · 0 sesi</div>
   </section>
 
-  <!-- ===== 4. sticky note ===== -->
-  <section id="note1" class="card note">
-    <div class="label">catatan 01</div>
-    <textarea data-note="0" spellcheck="false" placeholder="ketik apa aja…"></textarea>
-  </section>
-  <section id="note2" class="card note">
-    <div class="label">catatan 02</div>
-    <textarea data-note="1" spellcheck="false" placeholder="ide, link, apa pun…"></textarea>
-  </section>
+  <!-- ===== 4. sticky note (dirender dari data, bisa di-drag ke mana aja) ===== -->
+  <div class="notes-layer" id="notesLayer"></div>
 
   <!-- ===== 6. pomodoro ===== -->
   <section id="pomodoro" class="card pin">

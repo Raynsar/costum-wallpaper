@@ -65,6 +65,22 @@ button { cursor: pointer; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
 
+/* scrollbar buatan: Lively ga nerusin scroll wheel & drag scrollbar bawaan,
+   jadi list/teks yang panjang pakai rel ini (klik rel = loncat, drag thumb = geser) */
+.has-rail { scrollbar-width: none; padding-right: 16px !important; }
+.has-rail::-webkit-scrollbar { width: 0; height: 0; }
+.rail {
+  position: absolute;
+  width: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  z-index: 3;
+}
+.rail[hidden] { display: none; }
+.rail::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 2px; border-radius: 1px; background: var(--border); }
+.rail-thumb { position: absolute; left: 2px; width: 8px; min-height: 24px; border-radius: 4px; background: var(--border-strong); }
+.rail:hover .rail-thumb, .rail.dragging .rail-thumb { background: var(--accent-dim); }
+
 /* ---------- kanvas 1920×1080, di-scale biar fleksibel ---------- */
 .stage {
   position: absolute;
@@ -166,8 +182,7 @@ button.chip:hover { color: var(--text); border-color: var(--accent-dim); }
 #calendar { left: 150px;  top: 230px; width: 420px;  height: 770px; }
 #todo     { left: 600px;  top: 230px; width: 420px;  height: 530px; }
 #progress { left: 600px;  top: 790px; width: 420px;  height: 210px; transform: rotate(-1deg); }
-#note1    { left: 1050px; top: 230px; width: 230px;  height: 370px; transform: rotate(-1.5deg); }
-#note2    { left: 1050px; top: 630px; width: 230px;  height: 370px; transform: rotate(1.5deg); }
+/* sticky note posisinya disimpan per catatan (data.notes), bukan di sini */
 #pomodoro { left: 1310px; top: 230px; width: 560px;  height: 200px; }
 #terminal { left: 1310px; top: 510px; width: 560px;  height: 490px; }
 #dog      { left: 1782px; top: 455px; }   /* 72×56px, kaki napak di border atas terminal (y=510) */
@@ -187,7 +202,7 @@ button.chip:hover { color: var(--text); border-color: var(--accent-dim); }
 /* ---------- polaroid (foto pribadi) ---------- */
 #polaroid {
   position: absolute;
-  left: 1042px;
+  left: 996px;
   top: 50px;
   width: 100px;
   height: 112px;
@@ -310,8 +325,38 @@ button.chip:hover { color: var(--text); border-color: var(--accent-dim); }
 .agenda-item .icon-btn { opacity: 0; }
 .agenda-item:hover .icon-btn { opacity: 1; }
 .empty { color: var(--muted); font-size: 13px; padding: 6px 2px; }
-.agenda-form { display: flex; gap: 8px; margin-top: 12px; }
-.agenda-form input[type="time"] { width: 104px; }
+.agenda-form { position: relative; display: flex; gap: 8px; margin-top: 12px; }
+.time-btn { width: 84px; flex: none; text-align: center; font-family: var(--font-mono); cursor: pointer; }
+.time-btn.empty { color: var(--muted); }
+.timepop {
+  position: absolute;
+  left: 0;
+  bottom: 50px;
+  width: 372px;
+  z-index: 6;
+  padding: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.timepop[hidden] { display: none; }
+.tp-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.tp-mins { grid-template-columns: repeat(6, 1fr); }
+.tp-grid button {
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.tp-grid button:hover { border-color: var(--accent-dim); }
+.tp-grid button.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.tp-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .agenda-form input[type="text"] { flex: 1; }
 
 /* ---------- to-do (clipboard) ---------- */
@@ -353,8 +398,56 @@ button.chip:hover { color: var(--text); border-color: var(--accent-dim); }
 .bar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
 .prog-foot { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
 
+/* ---------- blok sticky note di rak ---------- */
+.sticky-pad {
+  position: absolute;
+  left: 1110px;
+  top: 118px;
+  width: 72px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  z-index: 2;
+}
+.sticky-pad .sheet {
+  position: absolute;
+  left: 4px;
+  width: 64px;
+  height: 50px;
+  border: 1.6px solid var(--muted);
+  border-radius: 3px;
+  background: var(--surface-2);
+}
+.sticky-pad .s3 { top: 8px; left: 9px; transform: rotate(-7deg); border-color: var(--border-strong); }
+.sticky-pad .s2 { top: 6px; left: 6px; transform: rotate(5deg); }
+.sticky-pad .s1 {
+  top: 2px;
+  left: 2px;
+  border-color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.sticky-pad .s1 b { font-size: 20px; font-weight: 500; color: var(--text); }
+.sticky-pad .s1 small { font-family: var(--font-mono); font-size: 9px; color: var(--muted); margin-top: 3px; }
+.sticky-pad:hover .s1 { border-color: var(--accent); }
+.sticky-pad:hover .s1 b { color: var(--accent); }
+.sticky-pad:active .s1 { transform: translateY(1px); }
+
 /* ---------- sticky note ---------- */
-.note { background: var(--surface-2); padding: 34px 18px 16px; display: flex; flex-direction: column; }
+.notes-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.note { background: var(--surface-2); padding: 34px 18px 16px; display: flex; flex-direction: column; pointer-events: auto; }
+.note.dragging { box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7); transition: none; }
+.note-head { display: flex; align-items: center; justify-content: space-between; margin: -34px -18px 4px; padding: 26px 12px 4px 18px; cursor: grab; }
+.note.dragging .note-head { cursor: grabbing; }
+.note-head .label { margin-bottom: 0; }
+.note-del { opacity: 0; font-size: 12px; width: auto; min-width: 26px; height: 24px; padding: 0 6px; font-family: var(--font-mono); }
+.note:hover .note-del { opacity: 1; }
+.note-del.confirm { opacity: 1; color: var(--text); border-color: var(--accent-dim); }
+.note-body { position: relative; flex: 1; min-height: 0; display: flex; }
 .note::before {
   content: "";
   position: absolute;
@@ -367,7 +460,6 @@ button.chip:hover { color: var(--text); border-color: var(--accent-dim); }
   border: 1px solid rgba(255, 255, 255, 0.05);
   transform: rotate(-3deg);
 }
-.note .label { margin-bottom: 8px; }
 .note textarea {
   flex: 1;
   width: 100%;
