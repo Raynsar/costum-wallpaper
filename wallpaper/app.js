@@ -140,6 +140,17 @@
     }
     lastKey = { k: k, t: now };
   }, true);
+  // paste dobel (Ctrl+V yang diterusin Lively + yang asli): paste kedua dalam 250 ms dibuang
+  var lastPaste = -1e9;
+  document.addEventListener('paste', function (e) {
+    var now = performance.now();
+    if (now - lastPaste < 250) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    lastPaste = now;
+  }, true);
   // lapis kedua: kalau duplikatnya lolos sebagai aksi edit (ketik, hapus, enter, undo)
   window.addEventListener('beforeinput', function (e) {
     if (e.isComposing || e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop') return;
@@ -939,6 +950,7 @@
   /* ================= anjing pixel ================= */
   var dogEl = $('#dog');
   window.PixelDog.render(dogEl, { px: 4 });
+  window.PixelDog.render($('#ball'), { px: 3, map: window.PixelDog.BALL });
 
   /* ================= scheduler + pause ================= */
   var tickTimer = null, dogTimer = null;
@@ -953,20 +965,87 @@
 
   function scheduleDog() {
     dogTimer = setTimeout(function () {
-      var cls = Math.random() < 0.65 ? 'blink' : 'wag';
-      dogEl.classList.remove('blink', 'wag');
-      void dogEl.offsetWidth;   // restart animasi
-      dogEl.classList.add(cls);
-      setTimeout(function () { dogEl.classList.remove(cls); }, 1400);
+      var r = Math.random();
+      if (r < 0.22) {
+        playBall();
+      } else if (!playing) {
+        var cls = r < 0.7 ? 'blink' : 'wag';
+        dogEl.classList.remove('blink', 'wag');
+        void dogEl.offsetWidth;   // restart animasi
+        dogEl.classList.add(cls);
+        setTimeout(function () { dogEl.classList.remove(cls); }, 1400);
+      }
       scheduleDog();
     }, 5000 + Math.random() * 9000);
   }
+
+  /* ---- anjing main bola: bola ngegelinding ke kiri, anjing ngejar,
+     nendang balik ke kanan, terus lari pulang. Sekali jalan ~6 detik,
+     pakai Web Animations (transform doang, ringan), dijeda kalau wallpaper ga keliatan. */
+  var playing = false, playAnims = [];
+  var BALL_DX = -240, DOG_DX = -228;   // batas kiri: berhenti sebelum binder clip & sukulen
+
+  function track(a) { playAnims.push(a); if (document.body.classList.contains('paused')) a.pause(); return a; }
+
+  function roll(el, from, to, ms) {
+    var d = to - from;
+    return track(el.animate([
+      { transform: 'translate(' + from + 'px, 0)' },
+      { transform: 'translate(' + (from + d * 0.3) + 'px, -16px)', offset: 0.22 },
+      { transform: 'translate(' + (from + d * 0.55) + 'px, 0)', offset: 0.45 },
+      { transform: 'translate(' + (from + d * 0.72) + 'px, -7px)', offset: 0.62 },
+      { transform: 'translate(' + (from + d * 0.86) + 'px, 0)', offset: 0.78 },
+      { transform: 'translate(' + to + 'px, 0)' }
+    ], { duration: ms, easing: 'ease-out', fill: 'forwards' })).finished;
+  }
+
+  function dash(from, to, ms, face) {
+    var svg = dogEl.querySelector('svg');
+    var trot = track(svg.animate([
+      { transform: 'scaleX(' + face + ') translateY(0)' },
+      { transform: 'scaleX(' + face + ') translateY(-6px)' },
+      { transform: 'scaleX(' + face + ') translateY(0)' }
+    ], { duration: 240, iterations: Math.max(1, Math.round(ms / 240)), fill: 'forwards' }));
+    var move = track(dogEl.animate([
+      { transform: 'translateX(' + from + 'px)' },
+      { transform: 'translateX(' + to + 'px)' }
+    ], { duration: ms, easing: 'ease-in-out', fill: 'forwards' }));
+    return Promise.all([trot.finished, move.finished]);
+  }
+
+  function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+
+  function playBall() {
+    if (playing || !dogEl.animate) return;
+    playing = true;
+    var ball = $('#ball');
+    dogEl.classList.remove('blink', 'wag');
+    Promise.all([
+      roll(ball, 0, BALL_DX, 1100),                                   // bola ngegelinding ke kiri
+      wait(250).then(function () { return dash(0, DOG_DX, 1300, 1); }) // anjing ngejar (hadap kiri)
+    ]).then(function () {
+      return Promise.all([
+        roll(ball, BALL_DX, 0, 1150),                                 // ditendang balik ke kanan
+        wait(200).then(function () { return dash(DOG_DX, 0, 1400, -1); }) // lari pulang (hadap kanan)
+      ]);
+    }).then(function () {
+      return wait(250);
+    }).catch(function () { /* animasi dibatalin */ }).then(function () {
+      playAnims.forEach(function (a) { try { a.cancel(); } catch (e) {} });   // balik ke posisi & hadap semula
+      playAnims = [];
+      playing = false;
+      dogEl.classList.add('wag');   // kibas ekor, seneng abis main
+      setTimeout(function () { dogEl.classList.remove('wag'); }, 1400);
+    });
+  }
+  window.pegboardPlayBall = playBall;   // buat tes
 
   function applyPause() {
     var paused = pause.hidden || pause.lively;
     document.body.classList.toggle('paused', paused);
     clearTimeout(tickTimer); clearTimeout(dogTimer);
     tickTimer = dogTimer = null;
+    playAnims.forEach(function (a) { try { if (paused) a.pause(); else a.play(); } catch (e) {} });
     if (!paused) { tick(); scheduleDog(); }
   }
 

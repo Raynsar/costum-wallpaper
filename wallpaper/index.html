@@ -12,37 +12,131 @@
 <body>
 <main class="stage" id="stage">
 
-  <!-- ===== rak hiasan (statis, SVG line-art) ===== -->
+  <!-- ===== gradien & efek bersama buat semua hiasan SVG ===== -->
+  <svg class="svg-defs" aria-hidden="true" width="0" height="0">
+    <defs>
+      <linearGradient id="gFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a2a"/><stop offset="1" stop-color="#141414"/></linearGradient>
+      <linearGradient id="gSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#262626"/><stop offset=".45" stop-color="#1b1b1b"/><stop offset="1" stop-color="#0e0e0e"/></linearGradient>
+      <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e2e2e"/><stop offset="1" stop-color="#121212"/></linearGradient>
+      <linearGradient id="gKeyTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#303030"/><stop offset="1" stop-color="#1e1e1e"/></linearGradient>
+      <linearGradient id="gPlankTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2c2c"/><stop offset="1" stop-color="#1f1f1f"/></linearGradient>
+      <linearGradient id="gPlankFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1c1c"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+      <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8a8a"/><stop offset=".5" stop-color="#4a4a4a"/><stop offset="1" stop-color="#2a2a2a"/></linearGradient>
+      <linearGradient id="gScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1a1a"/><stop offset="1" stop-color="#0d0d0d"/></linearGradient>
+      <radialGradient id="gBulb" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#d9d9d9"/><stop offset="1" stop-color="#8f8f8f"/></radialGradient>
+      <radialGradient id="gGlow"><stop offset="0" stop-color="#ffffff" stop-opacity=".28"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+      <filter id="fSoft" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
+      <g id="bulb">
+        <circle cx="0" cy="14" r="20" fill="url(#gGlow)"/>
+        <rect x="-4" y="-1" width="8" height="8" rx="1.5" fill="#2e2e2e"/>
+        <ellipse cx="0" cy="14" rx="6" ry="8" fill="url(#gBulb)"/>
+      </g>
+      <g id="peg">
+        <circle cx="0" cy="0" r="5" fill="#3c3c3c"/>
+        <circle cx="-1.5" cy="-1.5" r="1.6" fill="#7a7a7a"/>
+        <path d="M0 2 V22 Q0 30 8 30 Q16 30 16 22" fill="none" stroke="url(#gMetal)" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </defs>
+  </svg>
+
+  <!-- ===== 1. lampu gantung (statis) ===== -->
+  <svg class="lights" viewBox="0 0 1920 70" aria-hidden="true">
+    <path d="M150 6 Q 580 38 1010 6 Q 1440 38 1870 6" fill="none" stroke="#3a3a3a" stroke-width="2"/>
+    <use href="#bulb" x="293" y="15"/><use href="#bulb" x="437" y="20"/><use href="#bulb" x="580" y="22"/><use href="#bulb" x="723" y="20"/><use href="#bulb" x="867" y="15"/>
+    <use href="#bulb" x="1153" y="15"/><use href="#bulb" x="1297" y="20"/><use href="#bulb" x="1440" y="22"/><use href="#bulb" x="1583" y="20"/><use href="#bulb" x="1727" y="15"/>
+    <circle cx="150" cy="6" r="5" fill="#3c3c3c"/><circle cx="1010" cy="6" r="5" fill="#3c3c3c"/><circle cx="1870" cy="6" r="5" fill="#3c3c3c"/>
+  </svg>
+
+  <!-- ===== 5. gantungan di strip kiri: headphone, kabel, pot gantung ===== -->
+  <svg class="hang-left" viewBox="0 0 130 780" aria-hidden="true">
+    <!-- headphone -->
+    <path d="M30 108 A35 38 0 0 1 100 108" fill="none" stroke="#262626" stroke-width="10" stroke-linecap="round"/>
+    <path d="M33 104 A32 35 0 0 1 97 104" fill="none" stroke="#3a3a3a" stroke-width="2"/>
+    <rect x="16" y="96" width="28" height="56" rx="12" fill="url(#gSide)" stroke="#333"/>
+    <rect x="86" y="96" width="28" height="56" rx="12" fill="url(#gSide)" stroke="#333"/>
+    <rect x="22" y="104" width="6" height="40" rx="3" fill="#0c0c0c"/>
+    <rect x="102" y="104" width="6" height="40" rx="3" fill="#0c0c0c"/>
+    <use href="#peg" x="57" y="40"/>
+    <!-- gulungan kabel + colokan -->
+    <ellipse cx="65" cy="410" rx="34" ry="30" fill="none" stroke="#2a2a2a" stroke-width="4"/>
+    <ellipse cx="62" cy="413" rx="32" ry="28" fill="none" stroke="#333" stroke-width="4"/>
+    <ellipse cx="68" cy="416" rx="31" ry="27" fill="none" stroke="#262626" stroke-width="4"/>
+    <path d="M88 436 Q 96 460 90 486" fill="none" stroke="#2e2e2e" stroke-width="4"/>
+    <rect x="82" y="486" width="16" height="26" rx="3" fill="url(#gFace)" stroke="#3a3a3a"/>
+    <rect x="86" y="512" width="8" height="9" rx="1.5" fill="url(#gMetal)"/>
+    <use href="#peg" x="57" y="368"/>
+    <!-- pot gantung -->
+    <path d="M65 640 L38 700 M65 640 L65 700 M65 640 L92 700" stroke="#3a3a3a" stroke-width="1.5"/>
+    <path d="M38 702 L45 742 H85 L92 702 Z" fill="url(#gSide)" stroke="#333"/>
+    <rect x="34" y="696" width="62" height="8" rx="2" fill="url(#gFace)" stroke="#333"/>
+    <path d="M40 704 C30 720 34 744 26 764" fill="none" stroke="#2a2a2a" stroke-width="2"/>
+    <ellipse cx="33" cy="718" rx="6" ry="4" fill="url(#gLeaf)" transform="rotate(-30 33 718)"/>
+    <ellipse cx="30" cy="740" rx="6" ry="4" fill="url(#gLeaf)" transform="rotate(20 30 740)"/>
+    <ellipse cx="27" cy="760" rx="5" ry="3.5" fill="url(#gLeaf)" transform="rotate(-20 27 760)"/>
+    <path d="M90 704 C100 716 96 732 102 746" fill="none" stroke="#2a2a2a" stroke-width="2"/>
+    <ellipse cx="98" cy="716" rx="6" ry="4" fill="url(#gLeaf)" transform="rotate(30 98 716)"/>
+    <ellipse cx="100" cy="738" rx="5" ry="3.5" fill="url(#gLeaf)" transform="rotate(-20 100 738)"/>
+    <use href="#peg" x="57" y="612"/>
+  </svg>
+
+  <!-- ===== 6. lanyard di sela kanan ===== -->
+  <svg class="lanyard" viewBox="0 0 46 200" aria-hidden="true">
+    <path d="M20 8 L15 128 M27 8 L32 128" stroke="#2c2c2c" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="23" cy="6" r="4" fill="#3c3c3c"/>
+    <rect x="18" y="124" width="11" height="12" rx="2" fill="url(#gMetal)"/>
+    <rect x="5" y="136" width="36" height="54" rx="4" fill="url(#gFace)" stroke="#3a3a3a"/>
+    <rect x="17" y="141" width="12" height="3" rx="1.5" fill="#0a0a0a"/>
+    <rect x="11" y="150" width="15" height="15" rx="2" fill="#262626"/>
+    <rect x="11" y="171" width="24" height="2.5" rx="1" fill="#3a3a3a"/>
+    <rect x="11" y="177" width="16" height="2.5" rx="1" fill="#2e2e2e"/>
+  </svg>
+
+  <!-- ===== rak hiasan (SVG dengan bayangan & highlight) ===== -->
   <section id="shelf" class="shelf" aria-hidden="true">
     <svg viewBox="0 0 1130 160">
+      <!-- papan rak: sisi atas -->
+      <rect x="0" y="130" width="1130" height="10" rx="2" fill="url(#gPlankTop)" stroke="#333" stroke-width="1"/>
+
+      <!-- bayangan barang di atas papan -->
+      <g filter="url(#fSoft)" fill="#000" opacity=".75">
+        <ellipse cx="80" cy="137" rx="38" ry="4"/><ellipse cx="214" cy="137" rx="44" ry="4"/>
+        <ellipse cx="330" cy="137" rx="34" ry="4"/><ellipse cx="400" cy="137" rx="34" ry="4"/><ellipse cx="470" cy="137" rx="34" ry="4"/>
+        <ellipse cx="670" cy="137" rx="160" ry="5"/><ellipse cx="1084" cy="137" rx="44" ry="4"/>
+      </g>
+
       <!-- tanaman -->
-      <path class="ln" d="M80 90 C74 64 58 50 36 44 C44 66 58 80 80 90 Z"/>
-      <path class="ln" d="M80 90 C88 62 104 48 126 44 C118 66 102 80 80 90 Z"/>
-      <path class="ln" d="M80 90 C76 62 78 34 84 12 C94 36 92 64 80 90 Z"/>
+      <path class="ln" style="fill:url(#gLeaf)" d="M80 90 C74 64 58 50 36 44 C44 66 58 80 80 90 Z"/>
+      <path class="ln" style="fill:url(#gLeaf)" d="M80 90 C88 62 104 48 126 44 C118 66 102 80 80 90 Z"/>
+      <path class="ln" style="fill:url(#gLeaf)" d="M80 90 C76 62 78 34 84 12 C94 36 92 64 80 90 Z"/>
       <path class="ln-m" d="M80 90 C68 72 54 56 40 47 M80 90 C92 72 106 56 122 47 M80 90 C82 64 83 38 84 16"/>
-      <path class="ln" d="M52 136 L58 98 H102 L108 136 Z"/>
-      <rect class="ln" x="48" y="90" width="64" height="10" rx="2"/>
+      <path class="ln" style="fill:url(#gSide)" d="M52 136 L58 98 H102 L108 136 Z"/>
+      <rect class="ln" style="fill:url(#gFace)" x="48" y="90" width="64" height="10" rx="2"/>
+      <path d="M63 104 L59 130" stroke="rgba(255,255,255,.14)" stroke-width="3" stroke-linecap="round"/>
 
       <!-- mug kopi -->
       <path class="ln-m" d="M202 64 c-6 -7 6 -13 0 -20 c-6 -7 6 -13 0 -20"/>
       <path class="ln-m" d="M224 64 c-6 -7 6 -13 0 -20 c-6 -7 6 -13 0 -20"/>
-      <path class="ln" d="M244 88 h8 a13 13 0 0 1 0 26 h-8"/>
-      <rect class="ln" x="180" y="74" width="64" height="62" rx="7"/>
+      <path class="ln" style="fill:none" d="M244 88 h8 a13 13 0 0 1 0 26 h-8"/>
+      <rect class="ln" style="fill:url(#gSide)" x="180" y="74" width="64" height="62" rx="7"/>
+      <ellipse cx="212" cy="79" rx="27" ry="3.5" fill="#080808"/>
+      <path d="M189 86 V126" stroke="rgba(255,255,255,.13)" stroke-width="3" stroke-linecap="round"/>
       <text class="tx" x="212" y="112" text-anchor="middle" font-size="15">&lt;/&gt;</text>
 
       <!-- keycap -->
-      <rect class="ln" x="300" y="86" width="60" height="50" rx="8"/>
-      <rect class="ln-m" x="307" y="90" width="46" height="36" rx="6"/>
+      <rect class="ln" style="fill:#151515" x="300" y="86" width="60" height="50" rx="8"/>
+      <rect class="ln-m" style="fill:url(#gKeyTop)" x="307" y="90" width="46" height="36" rx="6"/>
       <text class="tx" x="330" y="113" text-anchor="middle" font-size="12">esc</text>
-      <rect class="ln" x="370" y="86" width="60" height="50" rx="8"/>
-      <rect class="ln-m" x="377" y="90" width="46" height="36" rx="6"/>
+      <rect class="ln" style="fill:#151515" x="370" y="86" width="60" height="50" rx="8"/>
+      <rect class="ln-m" style="fill:url(#gKeyTop)" x="377" y="90" width="46" height="36" rx="6"/>
       <text class="tx" x="400" y="113" text-anchor="middle" font-size="12">ctrl</text>
-      <rect class="ln" x="440" y="86" width="60" height="50" rx="8"/>
-      <rect class="ln-m" x="447" y="90" width="46" height="36" rx="6"/>
+      <rect class="ln" style="fill:#151515" x="440" y="86" width="60" height="50" rx="8"/>
+      <rect class="ln-m" style="fill:url(#gKeyTop)" x="447" y="90" width="46" height="36" rx="6"/>
       <text class="tx" x="470" y="113" text-anchor="middle" font-size="12">s</text>
+      <path d="M311 93 H349 M381 93 H419 M451 93 H489" stroke="rgba(255,255,255,.12)" stroke-width="1.5" stroke-linecap="round"/>
 
-      <!-- snippet kode -->
-      <rect class="ln-b" x="520" y="22" width="300" height="114" rx="10"/>
+      <!-- snippet kode (layar kecil dengan kilap) -->
+      <rect class="ln-b" style="fill:url(#gScreen)" x="520" y="22" width="300" height="114" rx="10"/>
+      <path d="M700 23 L752 23 L640 135 L588 135 Z" fill="rgba(255,255,255,.025)"/>
       <circle class="ln-m" cx="538" cy="38" r="4"/>
       <circle class="ln-m" cx="552" cy="38" r="4"/>
       <circle class="ln-m" cx="566" cy="38" r="4"/>
@@ -55,18 +149,21 @@
 
       <!-- bebek karet (rubber duck debugging) -->
       <g transform="translate(16 0)">
-        <path class="ln" d="M1034 120 L1026 104 L1044 112"/>
-        <ellipse class="ln" cx="1068" cy="120" rx="38" ry="16"/>
+        <path class="ln" style="fill:url(#gFace)" d="M1034 120 L1026 104 L1044 112"/>
+        <ellipse class="ln" style="fill:url(#gFace)" cx="1068" cy="120" rx="38" ry="16"/>
         <path class="ln-m" d="M1050 118 C1058 110 1074 112 1080 120"/>
-        <path class="ln" d="M1094 86 L1110 91 L1094 96 Z"/>
-        <circle class="ln" cx="1082" cy="90" r="16"/>
+        <path class="ln" style="fill:#2c2c2c" d="M1094 86 L1110 91 L1094 96 Z"/>
+        <circle class="ln" style="fill:url(#gFace)" cx="1082" cy="90" r="16"/>
         <circle cx="1086" cy="86" r="2" fill="var(--text)"/>
+        <path d="M1072 81 A12 12 0 0 1 1082 76" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M1042 112 A30 12 0 0 1 1070 106" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2" stroke-linecap="round"/>
       </g>
 
-      <!-- papan rak -->
-      <rect class="ln-b" x="0" y="136" width="1130" height="10" rx="3"/>
-      <path class="ln-b" d="M60 146 V160 L84 146 Z"/>
-      <path class="ln-b" d="M1070 146 V160 L1046 146 Z"/>
+      <!-- papan rak: sisi depan + penyangga -->
+      <rect x="0" y="140" width="1130" height="12" rx="2" fill="url(#gPlankFront)" stroke="#2a2a2a" stroke-width="1"/>
+      <path d="M2 140.5 H1128" stroke="rgba(255,255,255,.09)" stroke-width="1"/>
+      <path d="M60 152 V170 L86 152 Z" fill="url(#gPlankFront)" stroke="#2a2a2a"/>
+      <path d="M1070 152 V170 L1044 152 Z" fill="url(#gPlankFront)" stroke="#2a2a2a"/>
     </svg>
   </section>
 
@@ -103,6 +200,12 @@
       <div class="sub" id="clockSub">—</div>
     </div>
   </section>
+
+  <!-- ===== 8. tiket yang nyelip di belakang kalender (sebelum kalender di DOM = ada di belakangnya) ===== -->
+  <div class="ticket" aria-hidden="true">
+    <span class="ticket-perf"></span>
+    <span class="ticket-text">ADMIT ONE · No.0042</span>
+  </div>
 
   <!-- ===== 1. kalender + jadwal ===== -->
   <section id="calendar" class="card pin">
@@ -176,29 +279,38 @@
   <!-- ===== 4. sticky note (dirender dari data, bisa di-drag ke mana aja) ===== -->
   <div class="notes-layer" id="notesLayer"></div>
 
-  <!-- ===== 6. pomodoro ===== -->
-  <section id="pomodoro" class="card pin">
-    <div>
+  <!-- ===== 6. pomodoro: gadget timer (bezel + sekrup, layar LCD, LED, tombol keycap) ===== -->
+  <section id="pomodoro" class="card device">
+    <span class="hook hl"></span><span class="hook hr"></span>
+    <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+    <div class="pomo-screen">
       <div class="pomo-row">
         <span class="label">pomodoro</span>
         <span class="chip" id="pomoMode">fokus</span>
         <button class="chip" id="pomoPreset" type="button" title="Ganti durasi">25/5</button>
+        <i class="led" aria-hidden="true"></i>
       </div>
-      <div class="pomo-time mono" id="pomoTime">25:00</div>
+      <div class="pomo-digits mono">
+        <span class="ghost" aria-hidden="true">88:88</span>
+        <span class="pomo-time" id="pomoTime">25:00</span>
+      </div>
+      <div class="pomo-line" id="pomoLine"></div>
     </div>
     <div class="pomo-right">
-      <div class="pomo-row">
-        <button class="btn primary" id="pomoStart" type="button">mulai</button>
-        <button class="btn" id="pomoReset" type="button">reset</button>
-        <button class="btn" id="pomoSkip" type="button">lewati</button>
+      <button class="key primary" id="pomoStart" type="button">mulai</button>
+      <div class="key-row">
+        <button class="key" id="pomoReset" type="button">reset</button>
+        <button class="key" id="pomoSkip" type="button">lewati</button>
       </div>
       <div class="sessions">
         <span class="label">sesi hari ini</span>
-        <div class="dots" id="pomoDots"></div>
-        <span class="mono" id="pomoCount">0</span>
+        <div class="sessions-row">
+          <div class="dots" id="pomoDots"></div>
+          <span class="mono" id="pomoCount">0</span>
+        </div>
       </div>
+      <div class="grille" aria-hidden="true"></div>
     </div>
-    <div class="pomo-line" id="pomoLine"></div>
   </section>
 
   <!-- ===== 7. terminal ===== -->
@@ -226,8 +338,63 @@
     </div>
   </section>
 
-  <!-- anjing pixel, duduk di tepi atas terminal -->
+  <!-- anjing pixel, duduk di tepi atas terminal, ditemenin bola -->
   <div id="dog" class="dog" aria-hidden="true"></div>
+  <div id="ball" class="dog ball" aria-hidden="true"></div>
+
+  <!-- ===== 7. selotip, binder clip, klip kertas ===== -->
+  <div class="tape tape-cal" aria-hidden="true"></div>
+  <svg class="binder" viewBox="0 0 76 44" aria-hidden="true">
+    <path d="M22 18 L27 2 Q38 -2 49 2 L54 18" fill="none" stroke="url(#gMetal)" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M8 18 H68 L61 42 H15 Z" fill="url(#gFace)" stroke="#3a3a3a"/>
+    <path d="M10 19.5 H66" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/>
+  </svg>
+  <!-- ===== hiasan tambahan: sukulen, bendera, penggaris, stiker ===== -->
+  <svg class="succulent" viewBox="0 0 56 52" aria-hidden="true">
+    <ellipse cx="28" cy="50" rx="20" ry="3" fill="#000" opacity=".6" filter="url(#fSoft)"/>
+    <path d="M14 30 L18 50 H38 L42 30 Z" fill="url(#gSide)" stroke="#333"/>
+    <rect x="11" y="26" width="34" height="6" rx="2" fill="url(#gFace)" stroke="#333"/>
+    <path d="M28 26 C20 22 14 14 16 6 C24 10 28 18 28 26 Z" fill="url(#gLeaf)" stroke="#3a3a3a"/>
+    <path d="M28 26 C36 22 42 14 40 6 C32 10 28 18 28 26 Z" fill="url(#gLeaf)" stroke="#3a3a3a"/>
+    <path d="M28 26 C25 18 25 8 28 0 C31 8 31 18 28 26 Z" fill="url(#gLeaf)" stroke="#444"/>
+    <path d="M28 26 C18 26 10 22 6 16 C14 15 22 18 28 26 Z" fill="url(#gLeaf)" stroke="#333"/>
+    <path d="M28 26 C38 26 46 22 50 16 C42 15 34 18 28 26 Z" fill="url(#gLeaf)" stroke="#333"/>
+    <path d="M18 34 L20 46" stroke="rgba(255,255,255,.14)" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+
+  <svg class="pennants" viewBox="0 0 400 34" aria-hidden="true">
+    <path d="M4 5 Q 200 20 396 5" fill="none" stroke="#3a3a3a" stroke-width="1.5"/>
+    <g font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle" fill="#e0e0e0">
+      <path d="M30 8 L50 9 L40 30 Z" fill="#262626" stroke="#3a3a3a"/><text x="40" y="18">D</text>
+      <path d="M62 10 L82 11 L72 32 Z" fill="#1c1c1c" stroke="#3a3a3a"/><text x="72" y="20">E</text>
+      <path d="M94 11 L114 12 L104 33 Z" fill="#262626" stroke="#3a3a3a"/><text x="104" y="21">E</text>
+      <path d="M126 12 L146 12 L136 33 Z" fill="#1c1c1c" stroke="#3a3a3a"/><text x="136" y="21">P</text>
+      <path d="M254 12 L274 12 L264 33 Z" fill="#262626" stroke="#3a3a3a"/><text x="264" y="21">W</text>
+      <path d="M286 12 L306 11 L296 33 Z" fill="#1c1c1c" stroke="#3a3a3a"/><text x="296" y="21">O</text>
+      <path d="M318 11 L338 10 L328 32 Z" fill="#262626" stroke="#3a3a3a"/><text x="328" y="20">R</text>
+      <path d="M350 9 L370 8 L360 30 Z" fill="#1c1c1c" stroke="#3a3a3a"/><text x="360" y="18">K</text>
+    </g>
+    <circle cx="4" cy="5" r="3.5" fill="#3c3c3c"/><circle cx="396" cy="5" r="3.5" fill="#3c3c3c"/>
+  </svg>
+
+  <svg class="ruler" viewBox="0 0 22 270" aria-hidden="true">
+    <use href="#peg" x="11" y="6" transform="translate(-4 0)"/>
+    <rect x="1" y="30" width="20" height="238" rx="2" fill="url(#gSide)" stroke="#3a3a3a"/>
+    <circle cx="11" cy="38" r="3" fill="#0a0a0a"/>
+    <path d="M1 50 h8 M1 60 h5 M1 70 h5 M1 80 h5 M1 90 h5 M1 100 h11 M1 110 h5 M1 120 h5 M1 130 h5 M1 140 h5 M1 150 h8 M1 160 h5 M1 170 h5 M1 180 h5 M1 190 h5 M1 200 h11 M1 210 h5 M1 220 h5 M1 230 h5 M1 240 h5 M1 250 h8" stroke="#6a6a6a" stroke-width="1"/>
+    <g font-family="JetBrains Mono, Consolas, monospace" font-size="7" fill="#8a8a8a"><text x="13" y="103">1</text><text x="13" y="203">2</text></g>
+  </svg>
+
+  <div class="stickers" aria-hidden="true">
+    <span class="sticker hex">{ }</span>
+    <span class="sticker round">git</span>
+    <span class="sticker pill">ctrl+s</span>
+  </div>
+
+  <svg class="paperclip" viewBox="0 0 20 66" aria-hidden="true">
+    <path d="M6 20 V52 a5 5 0 0 0 10 0 V11 a8 8 0 0 0 -16 0 V48" fill="none" stroke="#5c5c5c" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M6 20 V52 a5 5 0 0 0 10 0 V11 a8 8 0 0 0 -16 0 V48" fill="none" stroke="rgba(255,255,255,.25)" stroke-width=".8" stroke-linecap="round"/>
+  </svg>
 
   <!-- panel backup: salin/tempel teks, karena download file ga jalan di dalam Lively -->
   <div class="modal" id="backupModal" hidden>

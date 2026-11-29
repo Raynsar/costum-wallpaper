@@ -22,10 +22,23 @@
     '    ############  '
   ];
 
+  // bola pixel buat nemenin si anjing ('#' garis, '.' isi, 'e' kilap)
+  var BALL = [
+    '  ####  ',
+    ' #....# ',
+    '#.ee...#',
+    '#.e....#',
+    '#......#',
+    '#......#',
+    ' #....# ',
+    '  ####  '
+  ];
+
   function render(target, opts) {
     var px = (opts && opts.px) || 4;
-    var w = MAP[0].length;
-    var h = MAP.length;
+    var map = (opts && opts.map) || MAP;
+    var w = map[0].length;
+    var h = map.length;
     var line = [], fill = [], eye = [], tailA = [], tailB = [];
 
     function rect(x, y) {
@@ -34,7 +47,7 @@
 
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {
-        var c = MAP[y].charAt(x);
+        var c = map[y].charAt(x);
         if (c === '#') line.push(rect(x, y));
         else if (c === '.') fill.push(rect(x, y));
         else if (c === 'e') { fill.push(rect(x, y)); eye.push(rect(x, y)); }
@@ -53,5 +66,5 @@
       '</svg>';
   }
 
-  window.PixelDog = { render: render, width: MAP[0].length, height: MAP.length };
+  window.PixelDog = { render: render, width: MAP[0].length, height: MAP.length, BALL: BALL };
 })();

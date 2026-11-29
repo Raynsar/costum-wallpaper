@@ -21,10 +21,18 @@
   --hole-gap: 32px;         /* jarak antar lubang */
 
   /* detail */
+  /* kedalaman (masih monokrom, cuma main terang-gelap) */
+  --surface-hi: #1A1A1A;    /* tepi atas kartu yang kena cahaya */
+  --surface-lo: #101010;    /* bawah kartu */
+  --highlight: rgba(255, 255, 255, 0.06);
+  --light: rgba(255, 255, 255, 0.05);     /* cahaya lembut dari atas */
+  --vignette: rgba(0, 0, 0, 0.55);        /* pojok-pojok layar */
+  --glow: rgba(255, 255, 255, 0.55);      /* pendar bohlam & LED */
+
   --pin: #D4D4D4;
   --photo-filter: grayscale(1) contrast(1.05);  /* foto polaroid; ganti ke "none" kalau mau berwarna */
   --tape: rgba(237, 237, 237, 0.09);
-  --shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.6), 0 6px 12px rgba(0, 0, 0, 0.45), 0 22px 44px rgba(0, 0, 0, 0.5);
   --radius: 14px;
 
   /* font */
@@ -45,12 +53,17 @@ html, body {
 
 body {
   background-color: var(--bg);
-  background-image: radial-gradient(circle at center,
-      var(--hole) 0 2.6px,
-      var(--hole-edge) 2.6px 3.4px,
-      transparent 3.8px);
+  /* lubang pegboard 3D: lubang gelap + bayangan di atas + pantulan tipis di bawah */
+  background-image:
+    radial-gradient(circle at 50% 50%, var(--hole) 0 2.4px, transparent 2.9px),
+    radial-gradient(circle at 50% 38%, rgba(0, 0, 0, 0.9) 0 3.1px, transparent 3.6px),
+    radial-gradient(circle at 50% 62%, rgba(255, 255, 255, 0.07) 0 3.1px, transparent 3.6px);
   background-size: var(--hole-gap) var(--hole-gap);
 }
+/* cahaya lembut dari atas tengah + pojok-pojok agak gelap (statis, ga ada animasi) */
+body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
+body::before { background: radial-gradient(ellipse 70% 55% at 50% 0%, var(--light), transparent 70%); }
+body::after { background: radial-gradient(ellipse 85% 85% at 50% 45%, transparent 55%, var(--vignette) 100%); }
 
 /* jeda semua animasi saat wallpaper ga keliatan */
 body.paused *, body.paused *::before, body.paused *::after {
@@ -90,15 +103,16 @@ button { cursor: pointer; }
   height: 1080px;
   transform: translate(-50%, -50%);
   transform-origin: center;
+  z-index: 1;
 }
 
 /* ---------- kartu dasar ---------- */
 .card {
   position: absolute;
-  background: var(--surface);
+  background: linear-gradient(180deg, var(--surface-hi) 0%, var(--surface) 35%, var(--surface-lo) 100%);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow);
   padding: 24px 26px;
 }
 
@@ -190,6 +204,66 @@ button.chip:hover { color: var(--text); border-color: var(--accent-dim); }
 /* ---------- rak hiasan ---------- */
 .shelf { position: absolute; }
 .shelf svg { width: 100%; height: 100%; overflow: visible; }
+
+/* ---------- hiasan tambahan (semua statis, ga bisa diklik) ---------- */
+.svg-defs { position: absolute; width: 0; height: 0; }
+.lights { position: absolute; left: 0; top: 0; width: 1920px; height: 70px; overflow: visible; pointer-events: none; }
+.hang-left { position: absolute; left: 0; top: 230px; width: 130px; height: 780px; pointer-events: none; }
+.lanyard { position: absolute; left: 1872px; top: 520px; width: 46px; height: 200px; pointer-events: none; }
+.ticket {
+  position: absolute;
+  left: 540px;
+  top: 250px;
+  width: 86px;
+  height: 124px;
+  transform: rotate(14deg);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #3a3a3a, #2a2a2a);
+  border: 1px solid #4a4a4a;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.ticket-perf { position: absolute; top: 6px; bottom: 6px; right: 26px; border-right: 2px dotted #5a5a5a; }
+.ticket-text {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: #9a9a9a;
+  white-space: nowrap;
+}
+.tape {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  background: repeating-linear-gradient(45deg, rgba(237, 237, 237, .24) 0 6px, rgba(237, 237, 237, .13) 6px 12px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  clip-path: polygon(3% 0, 97% 0, 100% 20%, 97% 40%, 100% 60%, 97% 80%, 100% 100%, 3% 100%, 0 80%, 3% 60%, 0 40%, 3% 20%, 0 0);
+}
+.tape-cal { left: 124px; top: 214px; width: 100px; height: 26px; transform: rotate(-12deg); }
+.binder { position: absolute; left: 1392px; top: 490px; width: 76px; height: 44px; z-index: 4; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .6)); }
+.succulent { position: absolute; left: 1318px; top: 459px; width: 56px; height: 52px; z-index: 4; pointer-events: none; }
+.pennants { position: absolute; left: 610px; top: 758px; width: 400px; height: 34px; z-index: 2; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
+.ruler { position: absolute; left: 1284px; top: 450px; width: 22px; height: 270px; z-index: 0; transform: rotate(2deg); transform-origin: 50% 2%; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.stickers { position: absolute; left: 1700px; top: 840px; width: 160px; height: 110px; z-index: 4; pointer-events: none; }
+.sticker {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #0e0e0e;
+  background: linear-gradient(180deg, #e6e6e6, #b8b8b8);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, .5), inset 0 1px 0 #fff;
+}
+.sticker.hex { left: 86px; top: 6px; width: 58px; height: 52px; font-size: 18px; transform: rotate(-10deg); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.sticker.round { left: 34px; top: 40px; width: 50px; height: 50px; border-radius: 50%; font-size: 14px; transform: rotate(12deg); background: linear-gradient(180deg, #2c2c2c, #1a1a1a); color: #d4d4d4; border: 2px solid #8a8a8a; }
+.sticker.pill { left: 80px; top: 70px; padding: 3px 10px; border-radius: 999px; font-size: 11px; transform: rotate(-4deg); }
+.paperclip { position: absolute; left: 986px; top: 768px; width: 20px; height: 66px; z-index: 4; transform: rotate(8deg); pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
 .ln   { fill: var(--surface); stroke: var(--text); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .ln-m { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 .ln-b { fill: var(--surface); stroke: var(--border-strong); stroke-width: 2; stroke-linejoin: round; }
@@ -213,6 +287,8 @@ button.chip:hover { color: var(--text); border-color: var(--accent-dim); }
   border-radius: 3px;
   transform: rotate(3deg);
   z-index: 1;
+  background: linear-gradient(180deg, #1c1c1c, #121212);
+  box-shadow: var(--shadow);
 }
 #polaroid::before {
   content: "";
@@ -433,13 +509,34 @@ button.chip:hover { color: var(--text); border-color: var(--accent-dim); }
 }
 .sticky-pad .s1 b { font-size: 20px; font-weight: 500; color: var(--text); }
 .sticky-pad .s1 small { font-family: var(--font-mono); font-size: 9px; color: var(--muted); margin-top: 3px; }
+.sticky-pad::after { content: ""; position: absolute; left: 0; right: -4px; bottom: -3px; height: 8px; background: radial-gradient(ellipse at center, rgba(0, 0, 0, .75), transparent 70%); z-index: -1; }
+.sticky-pad .sheet { background: linear-gradient(180deg, #242424, #191919); }
 .sticky-pad:hover .s1 { border-color: var(--accent); }
 .sticky-pad:hover .s1 b { color: var(--accent); }
 .sticky-pad:active .s1 { transform: translateY(1px); }
 
 /* ---------- sticky note ---------- */
 .notes-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
-.note { background: var(--surface-2); padding: 34px 18px 16px; display: flex; flex-direction: column; pointer-events: auto; }
+.note {
+  background: linear-gradient(180deg, #202020 0%, #1a1a1a 40%, #151515 100%);
+  border-radius: 6px 6px 3px 6px;
+  padding: 34px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+}
+.note::after {   /* ujung kertas ngelengkung di pojok kanan bawah */
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(to bottom right, #2e2e2e 0%, #1f1f1f 49%, var(--bg) 51%);
+  border-top-left-radius: 4px;
+  box-shadow: -2px -2px 4px rgba(0, 0, 0, .35);
+  pointer-events: none;
+}
 .note.dragging { box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7); transition: none; }
 .note-head { display: flex; align-items: center; justify-content: space-between; margin: -34px -18px 4px; padding: 26px 12px 4px 18px; cursor: grab; }
 .note.dragging .note-head { cursor: grabbing; }
@@ -474,19 +571,88 @@ button.chip:hover { color: var(--text); border-color: var(--accent-dim); }
 }
 .note textarea::placeholder { color: var(--faint); }
 
-/* ---------- pomodoro ---------- */
-#pomodoro { display: flex; align-items: center; justify-content: space-between; gap: 20px; overflow: hidden; }
-.pomo-row { display: flex; align-items: center; gap: 8px; }
-.pomo-time { font-size: 84px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; margin-top: 14px; color: var(--accent-dim); }
-#pomodoro.running .pomo-time { color: var(--accent); }
-.pomo-right { display: flex; flex-direction: column; align-items: flex-end; gap: 22px; }
-.sessions { display: flex; align-items: center; gap: 10px; }
-.dots { display: flex; gap: 5px; }
-.dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--border-strong); }
-.dots i.on { background: var(--accent); border-color: var(--accent); }
-.sessions .mono { font-size: 13px; color: var(--muted); }
-.pomo-line { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--accent); }
+/* ---------- pomodoro: gadget timer ---------- */
+#pomodoro.device {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid #2c2c2c;
+  background: linear-gradient(180deg, #202020 0%, #171717 45%, #111111 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .09),
+    inset 0 -2px 0 rgba(0, 0, 0, .5),
+    inset 0 0 0 4px #161616,
+    inset 0 0 0 5px #262626,
+    var(--shadow);
+}
 #pomodoro.ding { border-color: var(--accent); }
+/* 2 cantolan di atas, kayak digantung di pegboard */
+.hook { position: absolute; top: -9px; width: 12px; height: 14px; border-radius: 3px 3px 2px 2px; background: linear-gradient(180deg, #8a8a8a, #3a3a3a); box-shadow: 0 2px 3px rgba(0, 0, 0, .6); }
+.hook.hl { left: 24%; }
+.hook.hr { right: 24%; }
+/* sekrup di 4 pojok */
+.screw {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background:
+    linear-gradient(45deg, transparent 42%, #0b0b0b 42% 58%, transparent 58%),
+    radial-gradient(circle at 35% 35%, #555, #1c1c1c 75%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .06);
+}
+.screw.tl { left: 8px; top: 8px; } .screw.tr { right: 8px; top: 8px; }
+.screw.bl { left: 8px; bottom: 8px; } .screw.br { right: 8px; bottom: 8px; }
+
+/* layar LCD yang tenggelam ke dalam */
+.pomo-screen {
+  position: relative;
+  flex: 1;
+  padding: 12px 16px 10px;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #0c0c0c, #080808);
+  border: 1px solid #050505;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, .9), inset 0 0 0 1px #1d1d1d, 0 1px 0 rgba(255, 255, 255, .06);
+  overflow: hidden;
+}
+.pomo-row { display: flex; align-items: center; gap: 8px; }
+.pomo-screen .chip { background: #111; }
+.led { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: #2a2a2a; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .8); }
+#pomodoro.running .led { background: #fff; box-shadow: 0 0 6px 2px var(--glow); }
+.pomo-digits { position: relative; margin-top: 8px; line-height: 1; font-size: 82px; font-weight: 500; letter-spacing: -0.02em; }
+.pomo-digits .ghost { position: absolute; left: 0; top: 0; color: #161616; }
+.pomo-time { position: relative; color: var(--accent-dim); }
+#pomodoro.running .pomo-time { color: var(--accent); text-shadow: 0 0 14px rgba(255, 255, 255, .18); }
+.pomo-line { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--accent); box-shadow: 0 0 6px var(--glow); }
+
+/* panel kanan: tombol keycap, sesi, kisi speaker */
+.pomo-right { width: 188px; display: flex; flex-direction: column; gap: 8px; }
+.key {
+  height: 34px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #2a2a2a, #1b1b1b);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 3px 0 #0b0b0b, 0 4px 6px rgba(0, 0, 0, .5);
+  font-size: 13px;
+  font-weight: 500;
+}
+.key:hover { border-color: var(--accent-dim); }
+.key:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 1px 0 #0b0b0b, 0 2px 3px rgba(0, 0, 0, .5); }
+.key.primary { color: #0a0a0a; border-color: #d4d4d4; background: linear-gradient(180deg, #fafafa, #cfcfcf); box-shadow: inset 0 1px 0 #fff, 0 3px 0 #6b6b6b, 0 4px 6px rgba(0, 0, 0, .5); }
+.key.primary:active { box-shadow: inset 0 1px 0 #fff, 0 1px 0 #6b6b6b, 0 2px 3px rgba(0, 0, 0, .5); }
+.key-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sessions { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+.sessions .label { font-size: 10px; }
+.sessions-row { display: flex; align-items: center; justify-content: space-between; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: #0d0d0d; }
+.dots i.on { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 4px var(--glow); }
+.sessions .mono { font-size: 13px; color: var(--muted); }
+.grille { flex: 1; min-height: 10px; border-radius: 4px; background: radial-gradient(circle, #050505 0 1.4px, transparent 1.8px) 0 0 / 6px 6px; opacity: .9; }
 
 /* ---------- terminal ---------- */
 #terminal { padding: 0; display: flex; flex-direction: column; font-family: var(--font-mono); }
@@ -518,6 +684,17 @@ button.chip:hover { color: var(--text); border-color: var(--accent-dim); }
 
 /* ---------- anjing pixel ---------- */
 .dog { position: absolute; z-index: 3; line-height: 0; }
+.dog::after {   /* bayangan tipis di bawah kaki */
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -4px;
+  height: 8px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, .7), transparent 70%);
+  z-index: -1;
+}
+#ball { left: 1748px; top: 486px; }
 .dog svg { shape-rendering: crispEdges; display: block; }
 .dog .px-l { fill: var(--text); }
 .dog .px-f { fill: var(--surface); }

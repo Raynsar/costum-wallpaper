@@ -21,7 +21,7 @@ Wallpaper desktop bergaya pegboard gelap untuk setup dual screen:
 5. **Jam digital**: tanggal, minggu ke-, hari ke-.
 6. **Pomodoro**: mulai/jeda, reset, lewati. Klik chip `25/5` buat ganti durasi (25/5 → 50/10 → 15/3).
 7. **Terminal**: klik teks status, quote, atau `dev@desk` buat ganti. Enter untuk simpan, Esc untuk batal.
-8. **Anjing pixel**: duduk di atas terminal, sesekali kedip atau kibas ekor.
+8. **Anjing pixel**: duduk di atas terminal ditemenin bola pixel. Sesekali dia kedip, kibas ekor, atau **main bola**: bola ngegelinding ke kiri, dia lari ngejar, nendang bolanya balik ke kanan, terus lari pulang. Sekali main sekitar 6 detik dan ikut berhenti waktu wallpaper di-pause.
 9. **Polaroid**: bingkai foto pribadi di rak, dengan caption yang bisa diklik buat diganti. Cara masukin foto:
    - **Di Lively:** copy foto (dari Explorer atau screenshot), klik area kosong di wallpaper, lalu **Ctrl+V**. Bisa juga lewat Lively: klik kanan wallpaper → **Customise** → *Foto polaroid*. Kalau menu Customise masih abu-abu, restart Lively dulu (klik kanan ikon tray → Exit, lalu buka lagi).
    - **Di browser biasa:** klik bingkai buat pilih file, atau drag & drop fotonya.
@@ -102,6 +102,21 @@ Cara paling ringan pakai Windows langsung, karena Lively nggak perlu jalan di la
 Scaling 125% di laptop nggak ngaruh ke wallpaper. Windows menggambar wallpaper pakai piksel asli layar, jadi PNG 1920×1080 tetap pas 1:1. Karena Lively diatur *Per Display* dan cuma dipasang di monitor, layar laptop tetap nampilin wallpaper Windows ini.
 
 ---
+
+## Hiasan
+
+Semua hiasan dibikin statis (nggak ada animasi yang muter terus) dan nggak bisa diklik, jadi nggak nutupin widget:
+- Lampu gantung di paling atas, lubang pegboard 3D, cahaya lembut dari atas, dan pojok layar yang agak gelap.
+- Kartu dengan bayangan berlapis dan highlight tipis di tepi atas.
+- Rak 3D. Tanaman, mug, keycap, layar kode, dan bebek punya isi warna, highlight, dan bayangan.
+- Strip kiri: headphone, gulungan kabel, dan pot gantung. Area ini aman karena ikon desktop disembunyiin Lively di mode Keyboard. Kalau balik ke mode Mouse, hiasan ini bakal ketiban ikon.
+- Lanyard di sela kanan, tiket yang nyelip di belakang kalender, selotip, binder clip, klip kertas, dan ujung sticky note yang ngelengkung.
+- Pot sukulen di pojok terminal, bendera "DEEP WORK" di antara to-do dan progres, penggaris yang digantung di sela kolom, dan stiker `{ }`, `git`, `ctrl+s` di terminal.
+- **Pomodoro versi gadget timer:** bezel dengan sekrup, layar LCD yang tenggelam ke dalam, LED yang nyala waktu timer jalan, dan tombol gaya keycap.
+
+Warna kedalamannya ada di `:root` (`--surface-hi`, `--surface-lo`, `--light`, `--vignette`, `--glow`).
+
+> **Hati-hati di Lively:** "Set as Wallpaper" masang wallpaper di display yang **lagi dipilih**, dan pilihan itu bisa pindah ke laptop tanpa kerasa. Kalau wallpaper malah muncul di laptop, buka **Control Panel** (ikon layar di Lively), pilih layar laptop, klik **Close Wallpapers**, lalu pilih layar monitor (yang ada ikon rumah) dan pasang ulang.
 
 ## Kustomisasi
 
